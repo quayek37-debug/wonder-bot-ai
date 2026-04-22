@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deriv Pro Trading Bot - V75</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <h1>Deriv Pro Bot</h1>
+            </div>
+            <div class="header-info">
+                <div class="connection-status">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusText">Disconnected</span>
+                </div>
+                <div class="account-toggle">
+                    <button class="toggle-btn active" data-account="demo">Demo</button>
+                    <button class="toggle-btn" data-account="live">Live</button>
+                </div>
+                <div class="balance-display">
+                    <span class="balance-label">Balance:</span>
+                    <span class="balance-value" id="balanceValue">$0.00</span>
+                </div>
+                <div class="symbol-display">
+                    <span class="symbol-label">Symbol:</span>
+                    <span class="symbol-value" id="symbolValue">R_75</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Control Panel -->
+            <aside class="control-panel">
+                <h2>Trading Controls</h2>
+                
+                <div class="control-group">
+                    <label for="stakeAmount">Stake Amount ($)</label>
+                    <input type="number" id="stakeAmount" value="1" min="0.35" step="0.01">
+                </div>
+
+                <div class="control-group">
+                    <label>Martingale</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="martingaleToggle">
+                        <label for="martingaleToggle" class="toggle-slider"></label>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="maxMartingaleSteps">Max Martingale Steps</label>
+                    <input type="number" id="maxMartingaleSteps" value="5" min="1" max="10">
+                </div>
+
+                <div class="control-group">
+                    <label for="stopLoss">Stop Loss ($)</label>
+                    <input type="number" id="stopLoss" value="50" min="1" step="1">
+                </div>
+
+                <div class="control-group">
+                    <label for="takeProfit">Take Profit ($)</label>
+                    <input type="number" id="takeProfit" value="100" min="1" step="1">
+                </div>
+
+                <div class="control-group">
+                    <label for="cooldownPeriod">Cooldown (seconds)</label>
+                    <input type="number" id="cooldownPeriod" value="5" min="0" max="60">
+                </div>
+
+                <div class="control-group">
+                    <label for="tradeDuration">Trade Duration (minutes)</label>
+                    <input type="number" id="tradeDuration" value="1" min="1" max="5">
+                </div>
+
+                <div class="control-group">
+                    <label for="symbolSelector">Symbol</label>
+                    <select id="symbolSelector">
+                        <option value="R_75" selected>Volatility 75 Index</option>
+                        <option value="R_50">Volatility 50 Index</option>
+                        <option value="R_25">Volatility 25 Index</option>
+                        <option value="R_10">Volatility 10 Index</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="consecutiveLossLimit">Consecutive Loss Limit</label>
+                    <input type="number" id="consecutiveLossLimit" value="5" min="1" max="20">
+                </div>
+
+                <button id="startStopBtn" class="start-btn">Start Bot</button>
+                
+                <div class="signal-score-display">
+                    <h3>Signal Score</h3>
+                    <div class="score-bar">
+                        <div class="score-fill" id="scoreFill"></div>
+                    </div>
+                    <span class="score-value" id="scoreValue">0/12</span>
+                </div>
+            </aside>
+
+            <!-- Center Chart Panel -->
+            <section class="chart-panel">
+                <div class="chart-header">
+                    <h2>Live Chart - <span id="chartSymbol">R_75</span></h2>
+                    <div class="current-price">
+                        <span class="price-label">Current Price:</span>
+                        <span class="price-value" id="currentPrice">0.00</span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="tradingChart"></canvas>
+                </div>
+                <div class="indicators-legend">
+                    <div class="indicator-item">
+                        <span class="indicator-color" style="background: #FF6B6B;"></span>
+                        <span>EMA 9</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-color" style="background: #4ECDC4;"></span>
+                        <span>EMA 21</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-color" style="background: #FFE66D;"></span>
+                        <span>EMA 50</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-color" style="background: #95E1D3;"></span>
+                        <span>EMA 200</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Statistics Panel -->
+            <aside class="stats-panel">
+                <h2>Statistics</h2>
+                
+                <div class="stat-card">
+                    <div class="stat-label">Total Trades</div>
+                    <div class="stat-value" id="totalTrades">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Wins</div>
+                    <div class="stat-value win" id="wins">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Losses</div>
+                    <div class="stat-value loss" id="losses">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Win Rate</div>
+                    <div class="stat-value" id="winRate">0%</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Profit/Loss</div>
+                    <div class="stat-value" id="profitLoss">$0.00</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Current Streak</div>
+                    <div class="stat-value" id="currentStreak">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Consecutive Losses</div>
+                    <div class="stat-value loss" id="consecutiveLosses">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Current Stake</div>
+                    <div class="stat-value" id="currentStake">$1.00</div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Logs Panel -->
+        <footer class="logs-panel">
+            <h2>Activity Logs</h2>
+            <div class="logs-container" id="logsContainer">
+                <div class="log-entry info">[INFO] Ready to connect...</div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
